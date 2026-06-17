@@ -1,10 +1,10 @@
 #include "header.h"
 
-std::vector<uint32_t> attack_L1(const std::vector<uint8_t>& z, int N, int C) {
-    std::vector<uint32_t> candidates;
+vector<uint32_t> attack_L1(const vector<uint8_t>& z, int N, int C) {
+    vector<uint32_t> candidates;
 #pragma omp parallel for
-    for (uint32_t state = 1; state < (1u << 30); ++state) {
-        uint32_t s = state;
+    for (int64_t state = 1; state < (1LL << 30); ++state) {
+        uint32_t s = static_cast<uint32_t>(state);
         int R = 0;
         for (int i = 0; i < N; ++i) {
             if (next_L1(s) != z[i]) R++;
@@ -12,17 +12,17 @@ std::vector<uint32_t> attack_L1(const std::vector<uint8_t>& z, int N, int C) {
         }
         if (R < C) {
 #pragma omp critical
-            candidates.push_back(state);
+            candidates.push_back(static_cast<uint32_t>(state));
         }
     }
     return candidates;
 }
 
-std::vector<uint32_t> attack_L2(const std::vector<uint8_t>& z, int N, int C) {
-    std::vector<uint32_t> candidates;
+vector<uint32_t> attack_L2(const vector<uint8_t>& z, int N, int C) {
+    vector<uint32_t> candidates;
 #pragma omp parallel for
-    for (uint32_t state = 1; state < (1u << 31); ++state) {
-        uint32_t s = state;
+    for (int64_t state = 1; state < (1LL << 31); ++state) {
+        uint32_t s = static_cast<uint32_t>(state);
         int R = 0;
         for (int i = 0; i < N; ++i) {
             if (next_L2(s) != z[i]) R++;
@@ -30,15 +30,15 @@ std::vector<uint32_t> attack_L2(const std::vector<uint8_t>& z, int N, int C) {
         }
         if (R < C) {
 #pragma omp critical
-            candidates.push_back(state);
+            candidates.push_back(static_cast<uint32_t>(state));
         }
     }
     return candidates;
 }
 
-uint32_t attack_L3(const std::vector<uint8_t>& z, uint32_t L1_state, uint32_t L2_state) {
-    std::vector<uint8_t> x(z.size());
-    std::vector<uint8_t> y(z.size());
+uint32_t attack_L3(const vector<uint8_t>& z, uint32_t L1_state, uint32_t L2_state) {
+    vector<uint8_t> x(z.size());
+    vector<uint8_t> y(z.size());
     uint32_t s1 = L1_state;
     uint32_t s2 = L2_state;
 
@@ -50,9 +50,9 @@ uint32_t attack_L3(const std::vector<uint8_t>& z, uint32_t L1_state, uint32_t L2
 
     uint32_t found_L3 = 0;
 #pragma omp parallel for
-    for (uint64_t state = 1; state < (1ULL << 32); ++state) {
+    for (int64_t state = 1; state < (1LL << 32); ++state) {
         if (found_L3) continue;
-        uint32_t s3 = state;
+        uint32_t s3 = static_cast<uint32_t>(state);
         bool valid = true;
         for (size_t i = 0; i < z.size(); ++i) {
             uint8_t s_bit = next_L3(s3);
@@ -66,7 +66,7 @@ uint32_t attack_L3(const std::vector<uint8_t>& z, uint32_t L1_state, uint32_t L2
         }
         if (valid) {
 #pragma omp critical
-            found_L3 = state;
+            found_L3 = static_cast<uint32_t>(state);
         }
     }
     return found_L3;
